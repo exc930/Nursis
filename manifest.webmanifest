@@ -1,0 +1,28 @@
+{
+ "name": "Nursis",
+ "short_name": "Nursis",
+ "description": "Nursing study app: search and read your nursing textbooks.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#071618",
+ "theme_color": "#071618",
+ "icons": [
+  {
+   "src": "icons/app-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/app-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/app-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
