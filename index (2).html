@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en" data-build="web">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Nursis</title>
+<meta name="claude:search" content="Nursis is a nursing study app for searching and reading nursing textbooks by topic: anatomy and physiology, fundamentals, medical-surgical, pharmacology, psych, clinical skills, maternal-newborn and nutrition. You search like a search engine, jump to the exact passage, read it, bookmark sections. Dark teal and mint mobile-app look with a bottom tab bar, similar to a study reference or e-reader.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="app-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#071618">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nursis">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root{--navh:calc(60px + max(0px, env(safe-area-inset-bottom) - 18px));--bg:#071618;--surf:#0D2427;--surf2:#11302F;--card:linear-gradient(150deg,#123437,#0B2427);--feat:linear-gradient(110deg,#0F2F31,#13423F 60%,#0E2B2D);--ask:linear-gradient(150deg,#1C9A7A,#0D5E4B);--askInk:#fff;--askMuted:#DDF4F1;--askBorder:rgba(94,199,166,.5);--askIcon:#fff;--ink:#EAF6F4;--ink2:#C5DBD9;--muted:#93B0AE;--line:#1D3E40;--line2:#2B5557;--pri:#4DD4AC;--priInk:#7BE3C3;--priSoft:#123A31;--onPri:#03201D;--gold:#E5C46A;--mark:#6E5B12;--markInk:#FFF3C4;--pass:#2E2C10;--nav:#0B1F22;--glow:0 0 0 1px rgba(77,212,172,.55),0 0 18px rgba(77,212,172,.22);--glowS:0 0 14px rgba(77,212,172,.08);--track:#24474A;--fs:1;color-scheme:dark}
+:root[data-mode=light]{--bg:#fff;--surf:#fff;--surf2:#DCEBE8;--card:linear-gradient(150deg,#F6FBFA,#DDEFEA);--feat:linear-gradient(110deg,#E0F4EE,#C2E8DA);--ask:linear-gradient(150deg,#E3F5EF,#C4E9DC);--askInk:#0B2224;--askMuted:#1F3436;--askBorder:#5FB89C;--askIcon:#0A6E56;--ink:#0B2224;--ink2:#1F3436;--muted:#41585A;--line:#BFD3D0;--line2:#93B5AF;--pri:#0A6E56;--priInk:#075B47;--priSoft:#CDEBDF;--onPri:#fff;--gold:#9A7110;--mark:#FFE98A;--markInk:#0B2224;--pass:#FFF4B8;--nav:#F4FAF8;--glow:0 0 0 1.5px rgba(10,110,86,.6),0 4px 14px rgba(10,110,86,.16);--glowS:0 2px 10px rgba(11,34,36,.1);--track:#B7CCCA;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}input,select,textarea{font-size:16px}button,a,input,select,textarea{touch-action:manipulation}button{cursor:pointer}a{color:var(--priInk)}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.mk{display:inline-block;flex:none;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+mark{background:var(--mark);color:var(--markInk);border-radius:3px;padding:0 2px;font-weight:600}
+[hidden]{display:none!important}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.i-search{--m:url(search.png)}.i-filter{--m:url(filter.png)}.i-chat{--m:url(chat.png)}.i-book{--m:url(openbook.png)}.i-check{--m:url(check.png)}.i-lock{--m:url(lock.png)}.i-clip{--m:url(clip.png)}.i-heart{--m:url(heartpulse.png)}.i-pill{--m:url(pill.png)}.i-lungs{--m:url(lungs.png)}.i-brain{--m:url(brain.png)}.i-bookmark{--m:url(bookmark.png)}.i-recent{--m:url(recent.png)}.i-layers{--m:url(layers.png)}.i-cal{--m:url(cal.png)}.i-bulb{--m:url(bulb.png)}.i-home{--m:url(home.png)}.i-arrow{--m:url(arrowc.png)}.i-user{--m:url(user.png)}.i-cad{--m:url(caduceus.png)}
+#app{max-width:560px;margin:0 auto;min-height:100vh;padding:env(safe-area-inset-top) 0 calc(var(--navh) + 20px)}
+.view{display:none;padding:0 12px}.view.on{display:block}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 4px 8px}
+.brand{display:flex;align-items:center;gap:8px}.brand h1{margin:0;font:400 40px/1 'DM Serif Display',Georgia,serif;letter-spacing:.01em}
+.cad{width:38px;height:48px;color:var(--pri);filter:drop-shadow(0 0 6px rgba(77,212,172,.35))}
+.pill{width:52px;height:52px;border:0;background:none;padding:0;display:grid;place-items:center}
+.pill svg{filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}.pill.spin svg{animation:spin .7s cubic-bezier(.25,.8,.3,1)}
+.bar{display:flex;align-items:center;gap:8px;height:50px;padding:0 6px 0 16px;background:var(--card);border-radius:16px;box-shadow:var(--glow)}
+.bar input{flex:1;border:0;background:none;outline:none;font-size:16px;height:44px}.bar input::placeholder{color:var(--muted)}
+.ibtn{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--ink)}
+h2{margin:22px 2px 10px;font-size:21px;font-weight:800;line-height:1.2}
+.row{display:flex;align-items:baseline;justify-content:space-between}.row a{font-weight:600;text-decoration:none;font-size:15px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.big{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:18px;background:var(--ask);color:var(--askInk);border:1px solid var(--askBorder);box-shadow:var(--glowS);text-align:left;min-height:146px}
+.big b{font-size:26px;font-weight:800;line-height:1.1}.big span{max-width:124px;font-size:13.5px;line-height:1.3;color:var(--askMuted)}
+.big .mk:first-child{width:32px;height:32px;color:var(--askIcon)}.big .go{position:absolute;right:10px;bottom:10px;width:34px;height:34px;color:var(--askIcon)}
+.div{display:flex;align-items:center;gap:10px;margin:10px 0}.div::before,.div::after{content:"";flex:1;height:1px;background:var(--line2)}
+.div>span{display:flex;align-items:center;gap:8px;padding:6px 16px;border-radius:999px;border:1px solid var(--line2);background:var(--card);font-size:14px;font-weight:600}
+.feat{display:flex;align-items:center;gap:12px;width:100%;padding:8px 14px 8px 8px;margin-bottom:10px;border-radius:18px;background:var(--feat);border:1px solid var(--askBorder);box-shadow:var(--glowS);text-align:left;color:var(--ink)}
+.tile{width:60px;height:60px;border-radius:14px;background:var(--priSoft);display:grid;place-items:center;color:var(--pri);flex:none}
+.tile .mk{width:38px;height:38px}
+.vl{width:1px;align-self:stretch;background:var(--line2);margin:6px 0}
+.feat b{flex:1;font-size:19px;font-weight:800;line-height:1.15}.feat small{display:block;font-size:12px;font-weight:500;color:var(--ink2);margin-top:3px}
+.go2{width:34px;height:34px;color:var(--pri)}
+.card{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px 10px 10px;border-radius:18px;background:var(--card);border:1px solid var(--askBorder);box-shadow:var(--glowS);text-align:left;color:var(--ink)}
+.card .t{flex:1;display:flex;flex-direction:column;gap:4px}.card .t b{font-size:15.5px;font-weight:800;line-height:1.2}.card small{font-size:12.5px;color:var(--ink2)}
+.prog{display:flex;align-items:center;gap:8px}.prog i{flex:1;height:7px;border-radius:4px;background:var(--track);overflow:hidden}.prog i u{display:block;height:7px;background:var(--pri);box-shadow:0 0 8px var(--pri)}
+.quad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
+.q{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 2px 10px;border-radius:16px;background:var(--card);border:1px solid var(--line2);font-size:12.5px;font-weight:600;color:var(--ink)}
+.q .mk{width:28px;height:28px;color:var(--pri)}.q[disabled]{opacity:.55;cursor:default}.q em{font-style:normal;font-size:10.5px;color:var(--muted);margin-top:-6px}
+.feat{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.morelink{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin:0 0 4px;border:1px dashed var(--line2);border-radius:14px;background:none;color:var(--priInk);font-size:14px;font-weight:600}
+.edbtn{margin-left:auto;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--pri);background:var(--surf);color:var(--pri);font-size:14px;font-weight:700}
+.tl.editing .edbtn,.edbtn.on{background:var(--pri);color:var(--onPri)}
+.lab{display:flex;align-items:center;gap:8px;margin:4px 2px 10px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.lab::after{content:"";flex:1;height:1px;background:var(--line2)}
+.tl{position:relative}.tl>.feat{position:relative;cursor:pointer}
+.tl>.feat:nth-child(5){margin-top:42px}.tl>.feat:nth-child(5)::before{content:"In the Library";position:absolute;left:2px;top:-31px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.mvs{display:none;gap:4px}.tl.editing .mvs{display:flex}.tl.editing .go2{display:none}
+.mv{width:40px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--pri);padding:0}.mv .mk{width:28px;height:28px}.mv.up .mk{transform:rotate(-90deg)}.mv.dn .mk{transform:rotate(90deg)}
+.mv:disabled{opacity:.3}
+.tl.editing>.feat{touch-action:none;border-style:dashed}
+.feat.lift{z-index:4;border-style:solid!important;box-shadow:0 12px 28px rgba(0,0,0,.35),var(--glow);transition:none}
+.feat.flip{transition:transform .16s ease}
+.edhint{font-size:13px;color:var(--ink2);margin:0 2px 12px}
+.license{font-size:12.5px;color:var(--muted);margin:18px 4px 6px}
+</style>
+<div id="app">
+
+<section class="view" id="v-home" aria-label="Home">
+  <header class="top">
+    <div class="brand"><span class="mk i-cad cad" role="img" aria-label="Caduceus"></span><h1>Nursis</h1></div>
+    <button class="pill" id="pill" aria-label="Settings"><svg width="50" height="50" viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(-35 20 20)"><path d="M20 13h-7a7 7 0 0 0 0 14h7z" fill="#5EC7A6"/><path d="M20 13h7a7 7 0 0 1 0 14h-7z" fill="#FF6A3D"/></g></svg></button>
+  </header>
+  <form class="bar" id="homeSearch" role="search">
+    <span class="mk i-search" style="width:22px;height:22px"></span>
+    <input id="hq" type="search" placeholder="Search topics, terms, diseases, meds…" autocomplete="off" aria-label="Search">
+    <button class="ibtn" type="button" id="homeFilter" aria-label="Search filters"><span class="mk i-filter" style="width:24px;height:24px"></span></button>
+  </form>
+  <div class="duo">
+    <button class="big" data-go="ask" data-claude><span class="mk i-chat"></span><b>Ask</b><span>Get answers from your notes and books</span><span class="mk i-arrow go"></span></button>
+    <button class="big" data-go="library" data-web><span class="mk i-book"></span><b>Library</b><span>Read your books chapter by chapter</span><span class="mk i-arrow go"></span></button>
+    <button class="big" data-go="explore"><span class="mk i-search"></span><b>Search</b><span>Find the exact section instantly</span><span class="mk i-arrow go"></span></button>
+  </div>
+  <div class="row"><h2>Study Topics</h2><a href="#library">See All ›</a></div>
+  <div class="div"><span><span class="mk i-check" style="width:18px;height:18px;color:var(--pri)"></span>Available now</span></div>
+  <div id="topics"></div>
+  <h2>Continue Learning</h2>
+  <div id="cont"></div>
+  <div class="quad">
+    <button class="q" data-go="bookmarks"><span class="mk i-bookmark"></span>Bookmarks</button>
+    <button class="q" data-go="recent"><span class="mk i-recent"></span>Recent</button>
+    <button class="q" disabled><span class="mk i-layers"></span>My Notes<em>soon</em></button>
+    <button class="q" disabled><span class="mk i-cal"></span>Study Plan<em>soon</em></button>
+  </div>
+  <button class="card" id="daily"><span class="mk i-bulb" style="width:38px;height:38px;color:var(--gold)"></span><span class="vl"></span><span class="t"><b>Daily Question</b><small id="dailyQ">Loading…</small></span><span class="mk i-arrow" style="width:30px;height:30px;color:var(--pri)"></span></button>
+</section>
+
+<style>
+.vh{display:flex;align-items:center;gap:6px;padding:14px 0 10px}.vh h1{margin:0;font-size:24px;font-weight:800}
+.back{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--ink);font-size:26px;line-height:1}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:10px 0 2px}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:36px;padding:7px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--surf);font-size:13px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--onPri)}
+.chips.sm .chip{min-height:32px;padding:5px 12px;font-size:12.5px}
+.meta{font-size:13px;color:var(--muted);margin:10px 2px}
+.res{display:flex;flex-direction:column;gap:6px;width:100%;padding:14px 16px;margin-bottom:10px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:left;color:var(--ink)}
+.res .src{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.tag{padding:3px 8px;border-radius:6px;background:var(--priSoft);color:var(--priInk);font-weight:600}
+.res b{font-size:16.5px;color:var(--pri);line-height:1.25}.res p{margin:0;font-size:14px;color:var(--ink2);line-height:1.5}
+.more{width:100%;height:44px;border-radius:12px;border:1px solid var(--line2);background:none;font-weight:600;margin-bottom:12px}
+.empty{padding:30px 10px;text-align:center;color:var(--muted)}
+.recent{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+</style>
+<section class="view" id="v-explore" aria-label="Explore">
+  <div class="vh"><button class="back" data-go="home" aria-label="Back to home">‹</button><h1>Explore</h1></div>
+  <form class="bar" id="exSearch" role="search">
+    <span class="mk i-search" style="width:20px;height:20px;color:var(--pri)"></span>
+    <input id="eq" type="search" placeholder="Search your books…" autocomplete="off" aria-label="Search your books">
+  </form>
+  <div class="chips" id="exTopics" role="group" aria-label="Topic"></div>
+  <div class="chips sm" id="kinds" role="group" aria-label="Kind of result"></div>
+  <div id="exOut"></div>
+</section>
+
+<style>
+.rd-h{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+.rd-h .crumb{font-size:13px;color:var(--muted);text-align:center;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd{font-size:calc(15.5px * var(--fs));line-height:1.65;padding:8px 4px 90px}
+.rd h1{font-size:26px;line-height:1.2;margin:14px 0 6px;font-weight:800}.rd h3{font-size:18px;margin:26px 0 6px;font-weight:800}
+.rd p{margin:0 0 14px}.rd .fig{font-size:.88em;color:var(--ink2);border-left:3px solid var(--line2);padding-left:12px}
+.rd .box{background:var(--surf2);border-radius:14px;padding:12px 14px 2px;margin:0 0 16px;font-size:.92em}.rd .box>b{display:block;font-size:13px;color:var(--priInk);margin-bottom:6px}
+.rd .hit{background:var(--pass);border-radius:10px;box-shadow:0 0 0 6px var(--pass)}
+.jump{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;margin:4px 0 8px}
+.srcline{display:inline-block;padding:4px 10px;border-radius:8px;background:var(--priSoft);color:var(--priInk);font-size:12px;font-weight:600}
+.askbtn{position:fixed;right:max(16px,calc(50vw - 264px));bottom:calc(var(--navh) + 12px);height:48px;padding:0 18px;border:0;border-radius:999px;background:var(--pri);color:var(--onPri);font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:var(--glow);z-index:3}
+.pn{display:flex;gap:8px}.pn button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--surf);font-weight:600;font-size:13px;padding:6px 10px}
+.toc details{border-bottom:1px solid var(--line)}.toc summary{padding:14px 4px;font-weight:700;cursor:pointer;list-style:none;display:flex;gap:10px}.toc summary::-webkit-details-marker{display:none}
+.toc summary span{color:var(--pri);min-width:34px}.toc button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 4px 10px 48px;color:var(--ink2);font-size:14px;min-height:44px}
+.bm{border:0;background:none;width:44px;height:44px;display:grid;place-items:center;color:var(--ink)}.bm[aria-pressed=true]{color:var(--gold)}
+</style>
+<section class="view" id="v-library" aria-label="Library"><div id="libOut"></div></section>
+
+<style>
+#v-ask{display:none;flex-direction:column;min-height:calc(100vh - var(--navh) - 20px)}#v-ask.on{display:flex}
+.ask-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 4px 12px;border-bottom:1px solid var(--line)}
+.ask-h h1{margin:0;font-size:24px;font-weight:800}.ask-h small{display:block;font-size:12px;color:var(--muted)}
+.scope{height:40px;max-width:190px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--surf);font-size:16px;font-weight:600}
+.thread{flex:1;display:flex;flex-direction:column;gap:10px;padding:14px 2px}
+.me{align-self:flex-end;max-width:82%;padding:10px 14px;border-radius:18px 18px 4px 18px;background:var(--pri);color:var(--onPri);font-size:14.5px;white-space:pre-wrap}
+.ai{padding:14px;border-radius:4px 18px 18px 18px;background:var(--card);border:1px solid var(--line);font-size:calc(14.5px * var(--fs))}
+.ai p{margin:0 0 8px}.ai ul{margin:0 0 8px;padding-left:20px}.ai li{margin:3px 0}.ai .wait{color:var(--muted)}
+.cite{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin:0 2px;border-radius:6px;border:0;background:var(--priSoft);color:var(--priInk);font-size:11px;font-weight:700;vertical-align:1px}
+.srcs{display:flex;flex-direction:column;gap:6px;margin-top:8px}.srcs button{display:flex;gap:8px;align-items:flex-start;text-align:left;border:0;border-radius:10px;background:var(--priSoft);color:var(--priInk);padding:7px 10px;font-size:12.5px;font-weight:600}
+.follow{display:flex;gap:8px;flex-wrap:wrap}.follow button{padding:8px 12px;border-radius:999px;border:1px solid var(--pri);background:var(--surf);color:var(--pri);font-size:13px;font-weight:600}
+.composer{position:sticky;bottom:var(--navh);display:flex;gap:8px;padding:10px 0;background:var(--bg)}
+.composer textarea{flex:1;min-height:46px;max-height:140px;resize:none;border-radius:14px;border:1px solid var(--line2);background:var(--surf);padding:12px 14px;font:16px/1.4 Inter,system-ui,sans-serif;color:var(--ink)}
+.send{width:46px;height:46px;border:0;border-radius:12px;background:var(--pri);color:var(--onPri);font-size:20px;font-weight:800}
+.hint{font-size:13px;color:var(--muted);padding:6px 4px}
+.ctx{font-size:12.5px;color:var(--ink2);background:var(--surf2);border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:flex-start}.ctx button{border:0;background:none;color:var(--muted);font-size:16px;line-height:1}
+</style>
+<section class="view" id="v-ask" aria-label="Ask" data-claude>
+  <div class="ask-h"><div><h1>Ask</h1><small>Answers only from your material</small></div><select class="scope" id="scope" aria-label="Which books to answer from"></select></div>
+  <div class="thread" id="thread" aria-live="polite">
+    <p class="hint" id="askHint">Ask anything about your books, like “Where does oxygenated blood go after the lungs?” Answers come only from the books you pick above, with the pages they came from.</p>
+  </div>
+  <div id="ctxBox"></div>
+  <form class="composer" id="askForm">
+    <textarea id="aq" rows="1" placeholder="Ask about your material…" aria-label="Your question"></textarea>
+    <button class="send" aria-label="Send question">↑</button>
+  </form>
+</section>
+
+<style>
+.set h2{font-size:17px;margin:22px 2px 10px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--surf2)}
+.seg button{min-height:40px;border:0;border-radius:9px;background:none;font-weight:600;font-size:13px}.seg button[aria-pressed=true]{background:var(--pri);color:var(--onPri)}
+.sz{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:14px;background:var(--surf);border:1px solid var(--line)}
+.sz button{width:48px;height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--surf2);font-weight:700}
+.about{font-size:13.5px;color:var(--ink2);background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:12px 14px}.about p{margin:0 0 10px}
+.pbtn{display:block;width:100%;min-height:46px;border-radius:12px;border:1px solid var(--pri);background:var(--surf);color:var(--pri);font-weight:700;margin-top:10px}
+</style>
+<section class="view set" id="v-prefs" aria-label="Settings">
+  <div class="vh"><button class="back" data-go="home" aria-label="Back to home">‹</button><h1>Settings</h1></div>
+  <h2>Appearance</h2>
+  <div class="seg" id="segTheme"><button data-v="dark">Dark</button><button data-v="light">Light</button><button data-v="system">Match device</button></div>
+  <h2>Text size</h2>
+  <div class="sz"><button id="szDown" aria-label="Smaller text">A</button><span id="szLabel">Default</span><button id="szUp" aria-label="Larger text" style="font-size:20px">A</button></div>
+  <div data-claude><h2>Default answer length</h2>
+  <div class="seg" id="segLen"><button data-v="short">Short</button><button data-v="steps">Step-by-step</button><button data-v="deep">In depth</button></div></div>
+  <div data-web><h2>Private books</h2>
+  <div class="about"><p>Add a book file that only lives on this device — it is never uploaded anywhere.</p><div id="privList"></div>
+  <label class="pbtn" style="display:grid;place-items:center;cursor:pointer">Add a private book<input type="file" id="privFile" accept=".json,application/json" hidden></label></div></div>
+  <h2>Your data</h2>
+  <div class="pn"><button id="clrRecent">Clear recent searches</button><button id="clrBm">Clear bookmarks</button></div>
+  <h2>About</h2>
+  <div class="about" id="aboutBox"></div>
+</section>
+
+<style>
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;display:flex;justify-content:space-around;height:var(--navh);padding:6px 8px max(4px, calc(env(safe-area-inset-bottom) - 18px));background:var(--nav);border-top:1px solid var(--line2);border-radius:24px 24px 0 0;z-index:5}
+nav a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:76px;text-decoration:none;color:var(--ink);font-size:13px;font-weight:600}
+nav a .mk{width:25px;height:25px}
+nav a[aria-current=page]{color:var(--pri);font-weight:700}nav a[aria-current=page]::after{content:"";position:absolute;left:12px;right:12px;bottom:-2px;height:3px;border-radius:3px;background:var(--pri);box-shadow:0 0 10px var(--pri)}
+.load{position:fixed;inset:auto 0 calc(var(--navh) + 10px);margin:auto;width:max-content;max-width:90%;padding:10px 16px;border-radius:999px;background:var(--surf2);font-size:13px;color:var(--ink2);z-index:6}
+.swipe{position:fixed;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:700;line-height:1;background:var(--surf2);color:var(--ink2);border:1px solid var(--line2);box-shadow:var(--glowS);z-index:9;pointer-events:none;opacity:0;transition:opacity .15s,background .15s}
+.swipe[data-side=l]{left:0;transform:translateX(calc(-56px + 70px * var(--p,0)))}.swipe[data-side=r]{right:0;transform:translateX(calc(56px - 70px * var(--p,0)))}
+.swipe.show{opacity:1}.swipe.ready{background:var(--pri);color:var(--onPri);border-color:var(--pri)}.swipe.none{opacity:.35}
+html[data-build=web] [data-claude],html[data-build=claude] [data-web]{display:none!important}
+</style>
+<nav aria-label="Main">
+  <a href="#home" data-tab="home"><span class="mk i-home"></span>Home</a>
+  <a href="#explore" data-tab="explore"><span class="mk i-search"></span>Explore</a>
+  <a href="#ask" data-tab="ask" data-claude><span class="mk i-chat"></span>Ask</a>
+  <a href="#library" data-tab="library"><span class="mk i-book"></span>Library</a>
+</nav>
+<div class="load" id="load" role="status" hidden></div>
+</div>
+
+<script>
+{
+const BUILD=document.documentElement.dataset.build, CLAUDE=BUILD==='claude';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('nursis.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('nursis.'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- catalog ---------- */
+const OSX='https://openstax.org/details/books/';
+const BOOKS={
+  ap2e:{title:'Anatomy & Physiology 2e',short:'A&P 2e',credit:'Lindsay M. Biga, Staci Bronson, Sierra Dawson, Amy Harwell, Robin Hopkins, Joel Kaufmann, Mike LeMaster, Philip Matern, Katie Morrison-Graham, Kristen Oja, Devon Quick, Jon Runyeon, and OpenStax',lic:'CC BY-SA 4.0',licUrl:'https://creativecommons.org/licenses/by-sa/4.0/',url:OSX+'anatomy-and-physiology-2e'},
+  fun:{title:'Fundamentals of Nursing',short:'Fundamentals (OpenStax)',url:OSX+'fundamentals-nursing'},
+  pp12:{title:'Fundamentals of Nursing, 12th ed.',short:'Potter & Perry',private:true,credit:'Patricia A. Potter, Anne Griffin Perry et al. © 2026 Elsevier Inc. Personal copy — not for sharing.'},
+  medsurg:{title:'Medical-Surgical Nursing',short:'Med-Surg',url:OSX+'medical-surgical-nursing'},
+  pharm:{title:'Pharmacology for Nurses',short:'Pharmacology',url:OSX+'pharmacology'},
+  psych:{title:'Psychiatric-Mental Health Nursing',short:'Psych-Mental Health',url:OSX+'psychiatric-mental-health'},
+  skills:{title:'Clinical Nursing Skills',short:'Clinical Skills',url:OSX+'clinical-nursing-skills'},
+  matnb:{title:'Maternal-Newborn Nursing',short:'Maternal-Newborn',url:OSX+'maternal-newborn-nursing'},
+  nutri:{title:'Nutrition for Nurses',short:'Nutrition',url:OSX+'nutrition-for-nurses'}
+};
+for(const b of Object.values(BOOKS))if(!b.lic&&!b.private){b.credit='OpenStax';b.lic='CC BY-NC-SA 4.0';b.licUrl='https://creativecommons.org/licenses/by-nc-sa/4.0/'}
+const TOPICS=[
+  {id:'ap',name:'Anatomy & Physiology',icon:'lungs',books:['ap2e']},
+  {id:'fun',name:'Fundamentals',icon:'clip',books:['fun','pp12']},
+  {id:'medsurg',name:'Med-Surg',icon:'heart',books:['medsurg']},
+  {id:'pharm',name:'Pharmacology',icon:'pill',books:['pharm']},
+  {id:'psych',name:'Psych / Mental Health',icon:'brain',books:['psych']},
+  {id:'skills',name:'Clinical Nursing Skills',icon:'check',books:['skills']},
+  {id:'matnb',name:'Maternal-Newborn',icon:'user',books:['matnb']},
+  {id:'nutri',name:'Nutrition',icon:'bulb',books:['nutri']}
+];
+const topicOf=b=>TOPICS.find(t=>t.books.includes(b));
+const HOME_N=4;
+function ordered(){const ids=TOPICS.map(t=>t.id),o=store.get('order',[]).filter(id=>ids.includes(id));for(const id of ids)if(!o.includes(id))o.push(id);return o.map(id=>TOPICS.find(t=>t.id===id))}
+let privHave=new Set(); // web build: private books stored on this device
+const has=b=>!BOOKS[b].private||CLAUDE||privHave.has(b);
+const topicBooks=t=>t.books.filter(has);
+
+/* ---------- settings ---------- */
+const S={theme:store.get('theme','dark'),size:store.get('size',1),len:store.get('len','steps')};
+const SIZES=[['Small',.9],['Default',1],['Large',1.12],['Extra large',1.25]];
+const mq=matchMedia('(prefers-color-scheme: light)');
+function applyTheme(){const m=S.theme==='system'?(mq.matches?'light':'dark'):S.theme;document.documentElement.dataset.mode=m;const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=m==='light'?'#ffffff':'#071618'}
+function applySize(){document.documentElement.style.setProperty('--fs',SIZES[S.size][1]);$('#szLabel').textContent=SIZES[S.size][0]}
+function segs(){for(const b of $$('#segTheme button'))b.setAttribute('aria-pressed',b.dataset.v===S.theme);for(const b of $$('#segLen button'))b.setAttribute('aria-pressed',b.dataset.v===S.len)}
+applyTheme();applySize();segs();mq.addEventListener?.('change',applyTheme);
+$('#segTheme').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(!v)return;S.theme=v;store.set('theme',v);applyTheme();segs()};
+$('#segLen').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(!v)return;S.len=v;store.set('len',v);segs()};
+$('#szDown').onclick=()=>{S.size=Math.max(0,S.size-1);store.set('size',S.size);applySize()};
+$('#szUp').onclick=()=>{S.size=Math.min(SIZES.length-1,S.size+1);store.set('size',S.size);applySize()};
+
+/* ---------- books: loading + search ---------- */
+const STOP=new Set('a an and are as at be by for from has have how in into is it its of on or that the their this to was were what when where which who why with does do did can after go goes about between during each than then them they these those through used use within also'.split(' '));
+const stem=w=>w.length>4&&w.endsWith('ies')?w.slice(0,-3)+'y':w.length>3&&w.endsWith('s')&&!w.endsWith('ss')&&!w.endsWith('us')&&!w.endsWith('is')?w.slice(0,-1):w;
+const tok=s=>(String(s).toLowerCase().match(/[a-z0-9]+/g)||[]).filter(w=>!STOP.has(w)).map(stem);
+const LB={},loading={};
+const loadMsg=t=>{const L=$('#load');if(t==null){L.hidden=true}else{L.hidden=false;L.textContent=t}};
+async function fetchJSON(url,label){
+  const res=await fetch(url);if(!res.ok)throw new Error('missing');
+  if(!res.body||!label)return res.json();
+  const rd=res.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;loadMsg(`Loading ${label}… ${(got/1048576).toFixed(1)} MB`)}
+  const buf=new Uint8Array(got);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+function index(id,toc,D){
+  const B={id,toc,D,secTitle:{},secOrder:[],secIdx:{},chapOf:{},INV:new Map(),LEN:new Uint16Array(D.length),AVG:1};
+  for(const c of toc.chapters){
+    if(c.sections.length)for(const s of c.sections){B.secTitle[s.num]=s.title;B.secOrder.push(s.num);B.chapOf[s.num]=c}
+    else{B.secTitle[c.num]=c.title.replace(/^Appendix A\. /,'');B.secOrder.push(c.num);B.chapOf[c.num]=c}
+  }
+  let tot=0;
+  D.forEach((r,i)=>{const k=r[2]||r[1];(B.secIdx[k]||(B.secIdx[k]=[])).push(i);
+    const head=[B.secTitle[k],r[3]].filter(Boolean).join(' ');const ws=tok(head+' '+head+' '+r[6]);B.LEN[i]=Math.min(ws.length,65535);tot+=ws.length;
+    const tf=new Map();for(const w of ws)tf.set(w,(tf.get(w)||0)+1);
+    for(const [w,f] of tf){let a=B.INV.get(w);if(!a)B.INV.set(w,a=[]);a.push(i,f)}});
+  B.AVG=tot/D.length||1;return B;
+}
+function loadBook(id){
+  if(LB[id])return Promise.resolve(LB[id]);
+  if(loading[id])return loading[id];
+  return loading[id]=(async()=>{
+    let toc,D;
+    if(!CLAUDE&&BOOKS[id].private){const rec=await idbGet(id);if(!rec)throw new Error('missing');toc=rec.toc;D=rec.data}
+    else{toc=await fetchJSON(`${id}.toc.json`);D=await fetchJSON(`${id}.json`,BOOKS[id].short)}
+    loadMsg('Preparing search…');await new Promise(r=>setTimeout(r,20));
+    const B=index(id,toc,D);LB[id]=B;loadMsg(null);return B;
+  })().catch(e=>{delete loading[id];loadMsg(null);throw e});
+}
+async function loadBooks(ids){const out=[];for(const id of ids)out.push(await loadBook(id));return out}
+const isQuiz=r=>r[0]==='f'&&/Questions|Chapter Review|Assessments/i.test(r[4]||'');
+function searchBook(B,qs,kinds,quiz,out){
+  const N=B.D.length,sc=new Map(),hits=new Map();
+  for(const w of qs){const a=B.INV.get(w);if(!a)continue;const df=a.length/2,idf=Math.log(1+(N-df+.5)/(df+.5));
+    for(let j=0;j<a.length;j+=2){const i=a[j],f=a[j+1];sc.set(i,(sc.get(i)||0)+idf*f*2.2/(f+1.2*(.25+.75*B.LEN[i]/B.AVG)));hits.set(i,(hits.get(i)||0)+1)}}
+  for(const [i,s] of sc){const r=B.D[i];if(kinds&&!kinds.includes(r[0]))continue;if(!quiz&&isQuiz(r))continue;
+    let v=s*(1+.35*(hits.get(i)-1));if(r[0]==='g')v*=.7;if(r[0]==='f')v*=.85;if(r[0]!=='l'){const L=r[6].length;if(L<40)v*=.35;else if(L<90)v*=.6}out.push([v,B.id,i])}
+}
+function search(books,q,{limit=30,kinds=null,quiz=false}={}){
+  const qs=[...new Set(tok(q))];if(!qs.length)return[];const out=[];
+  for(const B of books)searchBook(B,qs,kinds,quiz,out);
+  out.sort((a,b)=>b[0]-a[0]);return out.slice(0,limit).map(x=>({b:x[1],i:x[2]}));
+}
+const R=p=>LB[p.b].D[p.i];
+const keyOf=r=>r[2]||r[1];
+const chapLabel=c=>c==='G'?'Glossary':c==='A'?'Appendix A':/^App /.test(c||'')?c.replace('App','Appendix'):'Ch. '+c;
+const secT=(b,k)=>LB[b]?.secTitle[k]||'';
+function loc(p){const r=R(p);return chapLabel(r[1])+(r[5]?' · p. '+r[5]:'')}
+const title=p=>{const r=R(p);return r[0]==='l'?r[3]:secT(p.b,keyOf(r))};
+const crumb=p=>{const r=R(p);return r[0]==='l'?'Glossary':[secT(p.b,keyOf(r)),r[3]].filter(Boolean).join(' › ')};
+const chapTitle=(b,k)=>LB[b]?.chapOf[k]?.title||'';
+function hl(text,q){const ws=[...new Set(tok(q))].filter(w=>w.length>1);let h=esc(text);if(!ws.length)return h;
+  return h.replace(new RegExp('\\b('+ws.map(w=>w.replace(/[^a-z0-9]/g,'')).join('|')+')[a-z]*','gi'),'<mark>$&</mark>')}
+function snippet(text,q,n=240){const ws=tok(q),low=text.toLowerCase();let at=-1;for(const w of ws){const k=low.indexOf(w);if(k>=0&&(at<0||k<at))at=k}
+  if(text.length<=n||at<n*.5)return text.length>n?text.slice(0,n)+'…':text;const s=Math.max(0,at-80);return '…'+text.slice(s,s+n)+'…'}
+
+/* ---------- private books (web build) ---------- */
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('nursis',1);r.onupgradeneeded=()=>r.result.createObjectStore('books');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbGet(k){const db=await idb();return new Promise(res=>{const t=db.transaction('books').objectStore('books').get(k);t.onsuccess=()=>res(t.result);t.onerror=()=>res(null)})}
+async function idbPut(k,v){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('books','readwrite');t.objectStore('books').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function idbDel(k){const db=await idb();return new Promise(res=>{const t=db.transaction('books','readwrite');t.objectStore('books').delete(k);t.oncomplete=res})}
+async function idbKeys(){try{const db=await idb();return await new Promise(res=>{const t=db.transaction('books').objectStore('books').getAllKeys();t.onsuccess=()=>res(t.result);t.onerror=()=>res([])})}catch(e){return[]}}
+function renderPriv(){const box=$('#privList');if(!box)return;
+  box.innerHTML=[...privHave].map(b=>`<div class="pn" style="align-items:center;margin-bottom:6px"><span style="flex:1">${esc(BOOKS[b].title)} · ${esc(BOOKS[b].short)}</span><button data-del="${esc(b)}" style="flex:none">Remove</button></div>`).join('')||'<p style="color:var(--muted)">No private books on this device.</p>';
+  for(const x of box.querySelectorAll('[data-del]'))x.onclick=async()=>{await idbDel(x.dataset.del);privHave.delete(x.dataset.del);delete LB[x.dataset.del];renderPriv();renderHome()}}
+$('#privFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const box=$('#privList');box.textContent='Reading the file…';
+  try{const j=JSON.parse(await f.text());if(!j||j.nursis_private_book!==1||!BOOKS[j.id]||!BOOKS[j.id].private||!Array.isArray(j.data))throw 0;
+    await idbPut(j.id,{toc:j.toc,data:j.data});privHave.add(j.id);renderPriv();renderHome()}
+  catch(err){box.textContent='That file isn’t a Nursis private book.'}e.target.value=''};
+
+/* ---------- routing ---------- */
+const VIEWS=['home','explore','ask','library','prefs'].filter(v=>CLAUDE||v!=='ask');
+let cur=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+function route(){
+  for(const s of $$('.view'))s.classList.toggle('on',s.id==='v-'+cur);
+  for(const a of $$('nav a')){if(a.dataset.tab===cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  if(!(cur==='library'&&lib.mode==='topics'))editTopics=false;
+  let p=null;if(cur==='library')p=renderLib();if(cur==='home')renderHome();if(cur==='explore')p=renderExplore();if(cur==='prefs')renderPriv();
+  window.scrollTo(0,0);record();return p;
+}
+function go(v){cur=VIEWS.includes(v)?v:'home';try{if(location.hash!=='#'+cur)history.replaceState(null,'','#'+cur)}catch(e){}route()}
+
+/* ---------- back / forward history + swipe ---------- */
+const HS={stack:[],i:-1};let restoring=false;
+const snap=()=>({cur,lib:{...lib},ex:{q:ex.q,kind:ex.kind,topic:ex.topic,n:ex.n},y:0});
+const sigOf=e=>JSON.stringify([e.cur,e.cur==='library'?e.lib:0,e.cur==='explore'?e.ex.q:0]);
+function record(){
+  if(restoring)return;const e=snap(),sg=sigOf(e),c=HS.stack[HS.i];
+  if(c&&c.sig===sg){c.lib=e.lib;c.ex=e.ex;return}
+  e.sig=sg;HS.stack.length=HS.i+1;HS.stack.push(e);if(HS.stack.length>80)HS.stack.shift();HS.i=HS.stack.length-1;
+}
+const keepY=()=>{const c=HS.stack[HS.i];if(c&&!restoring)c.y=scrollY};
+document.addEventListener('click',keepY,true);document.addEventListener('submit',keepY,true);
+async function restore(e){
+  restoring=true;cur=e.cur;lib={...e.lib};Object.assign(ex,e.ex);
+  try{if(location.hash!=='#'+cur)history.replaceState(null,'','#'+cur)}catch(_){}
+  try{await route()}catch(_){}
+  requestAnimationFrame(()=>{scrollTo(0,e.y);restoring=false});
+}
+function histGo(d){const j=HS.i+d;if(j<0||j>=HS.stack.length||restoring)return false;keepY();HS.i=j;restore(HS.stack[j]);return true}
+{
+  const tip=document.createElement('div');tip.className='swipe';tip.setAttribute('aria-hidden','true');document.body.appendChild(tip);
+  let sx=0,sy=0,t0=0,on=false,dir=0;
+  const skip=el=>reorderActive||el.closest('input,textarea,select,.chips,.composer,[contenteditable],.tl.editing');
+  addEventListener('touchstart',e=>{if(e.touches.length!==1||skip(e.target)){on=false;return}const t=e.touches[0];sx=t.clientX;sy=t.clientY;t0=Date.now();on=true;dir=0},{passive:true});
+  addEventListener('touchmove',e=>{
+    if(e.touches.length>1){e.preventDefault();on=false;tip.classList.remove('show');return}
+    if(reorderActive){on=false;tip.classList.remove('show');return}
+    if(!on)return;const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(!dir){if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx)){on=false;return}if(Math.abs(dx)>14)dir=dx>0?-1:1;else return}
+    const can=HS.i+dir>=0&&HS.i+dir<HS.stack.length,p=Math.min(1,Math.abs(dx)/90);
+    tip.textContent=dir<0?'‹':'›';tip.dataset.side=dir<0?'l':'r';tip.style.top=(t.clientY-24)+'px';
+    tip.style.setProperty('--p',p);tip.classList.toggle('ready',can&&p>=1);tip.classList.toggle('none',!can);tip.classList.add('show');
+  },{passive:false});
+  const end=e=>{if(!on||!dir){tip.classList.remove('show');on=false;return}
+    const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;on=false;tip.classList.remove('show','ready');
+    if(Math.abs(dx)>=90&&Math.abs(dy)<Math.abs(dx)*.6&&Date.now()-t0<900)histGo(dir)};
+  addEventListener('touchend',end,{passive:true});addEventListener('touchcancel',()=>{on=false;tip.classList.remove('show')},{passive:true});
+  for(const g of ['gesturestart','gesturechange','gestureend'])document.addEventListener(g,e=>e.preventDefault());
+}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.includes(h)&&h!==cur){cur=h;route()}});
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]');
+  if(a){const h=a.getAttribute('href').slice(1);if(VIEWS.includes(h)){e.preventDefault();if(h==='library')lib={mode:'topics'};go(h)}return}
+  const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;
+  if(g==='bookmarks'){lib={mode:'bm'};go('library')}else if(g==='recent'){ex.q='';go('explore')}else if(g==='library'){lib={mode:'topics'};go('library')}else go(g)});
+
+/* ---------- home ---------- */
+let dailyTerm=null;
+function renderHome(){
+  const ord=ordered();
+  $('#topics').innerHTML=ord.slice(0,HOME_N).map(t=>{const bs=topicBooks(t);return `<button class="feat" data-topic="${t.id}"><span class="tile"><span class="mk i-${t.icon}"></span></span><span class="vl"></span><b>${esc(t.name)}<small>${bs.map(b=>esc(BOOKS[b].private?'Potter & Perry':BOOKS[b].title)).join(' · ')}</small></b><span class="mk i-arrow go2"></span></button>`}).join('')+(ord.length>HOME_N?`<button class="morelink" data-go="library">${ord.length-HOME_N} more topics in the Library ›</button>`:'');
+  for(const x of $$('#topics [data-topic]')){x.onclick=e=>{if(holdFired){holdFired=false;return}openTopic(x.dataset.topic)};holdToReorder(x)}
+  const last=store.get('last',null);
+  if(last&&BOOKS[last.b]&&has(last.b)){
+    const t=topicOf(last.b),seen=store.get('seen',[]).filter(s=>s.startsWith(last.b+'|')).length,B=LB[last.b];
+    const pct=B?Math.round(100*seen/B.secOrder.length):null;
+    $('#cont').innerHTML=`<button class="card" id="contBtn"><span class="tile"><span class="mk i-${t.icon}"></span></span><span class="vl"></span><span class="t"><b>${esc(last.title||'Continue reading')}</b><small>${esc(t.name)} › ${esc(BOOKS[last.b].short)}</small>${pct!=null?`<span class="prog"><i><u style="width:${pct}%"></u></i><small>${pct}% of book</small></span>`:''}</span><span class="mk i-arrow go2"></span></button>`;
+    $('#contBtn').onclick=()=>openSection(last.b,last.k);
+  }else $('#cont').innerHTML=`<button class="card" data-go="library"><span class="tile"><span class="mk i-book"></span></span><span class="vl"></span><span class="t"><b>Start reading</b><small>Pick a topic from the Library</small></span><span class="mk i-arrow go2"></span></button>`;
+  const A=LB.ap2e;
+  if(A&&!dailyTerm){const g=[];A.D.forEach((r,i)=>r[0]==='l'&&g.push(i));const d=new Date(),n=d.getFullYear()*372+d.getMonth()*31+d.getDate();dailyTerm=A.D[g[(n*2654435761>>>0)%g.length]][3]}
+  $('#dailyQ').textContent=dailyTerm?`What is the ${dailyTerm}?`:'Loading…';
+}
+$('#pill').onclick=()=>{const p=$('#pill');if(p.classList.contains('spin'))return;p.classList.add('spin');const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;setTimeout(()=>{p.classList.remove('spin');go('prefs')},rm?0:720)};
+$('#homeSearch').onsubmit=e=>{e.preventDefault();ex.q=$('#hq').value.trim();$('#hq').value='';go('explore')};
+$('#homeFilter').onclick=()=>{ex.q=$('#hq').value.trim();go('explore')};
+$('#daily').onclick=()=>{if(!dailyTerm)return;if(CLAUDE){go('ask');$('#scope').value='ap';askQ(`What is the ${dailyTerm}?`)}else{ex.q=dailyTerm;ex.topic='ap';ex.kind='l';go('explore')}};
+
+/* ---------- explore ---------- */
+const ex={q:'',kind:'all',n:20,topic:store.get('exTopic','ap')};
+const KINDS=[['all','All'],['t','Main text'],['l','Glossary'],['g','Figures & tables'],['f','Learning features']];
+$('#kinds').innerHTML=KINDS.map(([k,l])=>`<button class="chip" data-k="${k}">${l}</button>`).join('');
+$('#kinds').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;ex.kind=k;ex.n=20;renderExplore()};
+function exTopicChips(){$('#exTopics').innerHTML=[['all','All topics'],...ordered().map(t=>[t.id,t.name])].map(([k,l])=>`<button class="chip" data-t="${k}" aria-pressed="${ex.topic===k}">${esc(l)}</button>`).join('');requestAnimationFrame(()=>$('#exTopics [aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'}))}
+$('#exTopics').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(!t)return;ex.topic=t;store.set('exTopic',t);ex.n=20;renderExplore()};
+$('#exSearch').onsubmit=e=>{e.preventDefault();ex.q=$('#eq').value.trim();ex.n=20;if(ex.q){const r=store.get('recent',[]).filter(x=>x!==ex.q);r.unshift(ex.q);store.set('recent',r.slice(0,12))}renderExplore()};
+let exRun=0;
+async function renderExplore(){
+  record();
+  $('#eq').value=ex.q;exTopicChips();for(const b of $$('#kinds button'))b.setAttribute('aria-pressed',b.dataset.k===ex.kind);
+  const out=$('#exOut'),run=++exRun;
+  if(!ex.q){const r=store.get('recent',[]);out.innerHTML=r.length?`<p class="meta">Recent searches</p><div class="recent">${r.map(x=>`<button class="chip" data-q="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:`<p class="empty">Search your nursing books — try “mitral valve”, “insulin”, or “postpartum hemorrhage”. Pick a topic above to search just that book.</p>`;
+    for(const b of $$('#exOut [data-q]'))b.onclick=()=>{ex.q=b.dataset.q;renderExplore()};return}
+  const ids=ex.topic==='all'?TOPICS.flatMap(topicBooks):topicBooks(TOPICS.find(t=>t.id===ex.topic)||TOPICS[0]);
+  if(ids.some(id=>!LB[id]))out.innerHTML=`<p class="empty">Loading ${ex.topic==='all'?'all books (this can take a minute the first time)':'the book'}…</p>`;
+  let books;try{books=await loadBooks(ids)}catch(e){out.innerHTML='<p class="empty">Could not load that book. Check your connection and try again.</p>';return}
+  if(run!==exRun)return;
+  const all=search(books,ex.q,{limit:200,kinds:ex.kind==='all'?null:[ex.kind]});
+  if(!all.length){out.innerHTML=`<p class="empty">No results for “${esc(ex.q)}”.</p>`;return}
+  const res=all.slice(0,ex.n);
+  out.innerHTML=`<p class="meta">${all.length>=200?'200+':all.length} results</p>`+res.map((p,n)=>{const r=R(p);return `<button class="res" data-n="${n}"><span class="src"><span class="tag">${esc(BOOKS[p.b].short)}</span>${esc(loc(p))}${r[0]==='g'?' · Figure/Table':''}${r[0]==='f'?' · '+esc(r[4]):''}${r[0]==='l'?' · Glossary':''}</span><b>${esc(title(p))}</b><span class="src">${esc(topicOf(p.b).name+' › '+crumb(p))}</span><p>${hl(snippet(r[6],ex.q),ex.q)}</p></button>`}).join('')+(all.length>ex.n?'<button class="more" id="moreBtn">Show more results</button>':'');
+  for(const b of $$('#exOut .res'))b.onclick=()=>openPassage(res[+b.dataset.n],ex.q);
+  const m=$('#moreBtn');if(m)m.onclick=()=>{ex.n+=20;renderExplore()};
+}
+
+
+/* ---------- topic reordering ---------- */
+let editTopics=false,reorderActive=false,holdFired=false;
+function saveOrder(list){store.set('order',[...list.children].map(c=>c.dataset.topic));arrowsState(list);fillScope()}
+function arrowsState(list){const cs=[...list.children];cs.forEach((c,i)=>{c.querySelector('.up').disabled=i===0;c.querySelector('.dn').disabled=i===cs.length-1})}
+function setEdit(list,on){editTopics=on;list.classList.toggle('editing',on);$('#edBtn').textContent=on?'Done':'Reorder';$('#edHint').hidden=!on;arrowsState(list)}
+function holdToReorder(el){ // Home: press and hold a topic to go reorder in the Library
+  let t=null,x0=0,y0=0;const stop=()=>{clearTimeout(t);t=null};
+  const start=(x,y)=>{x0=x;y0=y;stop();holdFired=false;t=setTimeout(()=>{t=null;holdFired=true;navigator.vibrate?.(12);editTopics=true;lib={mode:'topics'};go('library')},480)};
+  el.addEventListener('touchstart',e=>start(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+  el.addEventListener('touchmove',e=>{const p=e.touches[0];if(Math.hypot(p.clientX-x0,p.clientY-y0)>8)stop()},{passive:true});
+  el.addEventListener('touchend',stop);el.addEventListener('touchcancel',stop);
+  el.addEventListener('mousedown',e=>{if(e.button===0)start(e.clientX,e.clientY)});el.addEventListener('mouseleave',stop);el.addEventListener('mouseup',stop);
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+}
+function setupReorder(list){
+  arrowsState(list);
+  $('#edBtn').onclick=()=>setEdit(list,!editTopics);
+  let drag=null,timer=null,x0=0,y0=0,suppress=false;
+  const place=cy=>{const r=drag.el,top=r.getBoundingClientRect().top+scrollY-drag.ty;drag.ty=cy+scrollY-drag.grab-top;r.style.transform=`translateY(${drag.ty}px)`};
+  const flip=(n,before)=>{const after=n.getBoundingClientRect().top;n.classList.remove('flip');n.style.transform=`translateY(${before-after}px)`;n.offsetHeight;n.classList.add('flip');n.style.transform='';setTimeout(()=>n.classList.remove('flip'),180)};
+  const begin=(el,cy)=>{if(!editTopics)setEdit(list,true);reorderActive=true;navigator.vibrate?.(12);
+    const top=el.getBoundingClientRect().top+scrollY;drag={el,ty:0,grab:cy+scrollY-top,cy};el.classList.add('lift')};
+  const move=cy=>{if(!drag)return;drag.cy=cy;
+    if(cy<90)scrollBy(0,-10);else if(cy>innerHeight-140)scrollBy(0,10);
+    place(cy);const r=drag.el,b=r.getBoundingClientRect(),mid=b.top+b.height/2;
+    const nx=r.nextElementSibling,pv=r.previousElementSibling;
+    if(nx){const nb=nx.getBoundingClientRect();if(mid>nb.top+nb.height/2){list.insertBefore(nx,r);flip(nx,nb.top);place(cy);return}}
+    if(pv){const pb=pv.getBoundingClientRect();if(mid<pb.top+pb.height/2){list.insertBefore(r,pv);flip(pv,pb.top);place(cy)}}};
+  const finish=()=>{clearTimeout(timer);timer=null;if(!drag)return;const r=drag.el;r.classList.add('flip');r.style.transform='';setTimeout(()=>r.classList.remove('flip','lift'),180);drag=null;suppress=true;setTimeout(()=>{reorderActive=false},50);saveOrder(list)};
+  const down=(el,x,y)=>{x0=x;y0=y;suppress=false;if(editTopics){begin(el,y);return}clearTimeout(timer);timer=setTimeout(()=>{timer=null;begin(el,y)},450)};
+  for(const el of list.children){
+    el.addEventListener('touchstart',e=>{if(e.target.closest('.mv')||e.touches.length>1)return;const p=e.touches[0];down(el,p.clientX,p.clientY)},{passive:true});
+    el.addEventListener('mousedown',e=>{if(e.button!==0||e.target.closest('.mv'))return;down(el,e.clientX,e.clientY)});
+    el.addEventListener('contextmenu',e=>e.preventDefault());
+    el.onclick=e=>{if(e.target.closest('.mv'))return;if(suppress||editTopics){suppress=false;return}openTopic(el.dataset.topic)};
+    el.onkeydown=e=>{if(e.target!==el)return;if((e.key==='Enter'||e.key===' ')&&!editTopics){e.preventDefault();openTopic(el.dataset.topic)}
+      if(editTopics&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();el.querySelector(e.key==='ArrowUp'?'.up':'.dn').click();el.focus()}};
+    el.querySelector('.up').onclick=()=>{const pv=el.previousElementSibling;if(!pv)return;const b=pv.getBoundingClientRect().top;list.insertBefore(el,pv);flip(pv,b);saveOrder(list)};
+    el.querySelector('.dn').onclick=()=>{const nx=el.nextElementSibling;if(!nx)return;const b=nx.getBoundingClientRect().top;list.insertBefore(nx,el);flip(nx,b);saveOrder(list)};
+  }
+  list.addEventListener('touchmove',e=>{const p=e.touches[0];if(timer&&Math.hypot(p.clientX-x0,p.clientY-y0)>8){clearTimeout(timer);timer=null}if(drag){e.preventDefault();move(p.clientY)}},{passive:false});
+  list.addEventListener('touchend',finish);list.addEventListener('touchcancel',finish);
+  const mm=e=>{if(timer&&Math.hypot(e.clientX-x0,e.clientY-y0)>6){clearTimeout(timer);timer=null}if(drag){e.preventDefault();move(e.clientY)}};
+  const mu=()=>finish();
+  addEventListener('mousemove',mm);addEventListener('mouseup',mu);
+  // drop the window listeners when this list is replaced
+  new MutationObserver((_,o)=>{if(!list.isConnected){removeEventListener('mousemove',mm);removeEventListener('mouseup',mu);o.disconnect()}}).observe($('#libOut'),{childList:true});
+}
+/* ---------- library / reader ---------- */
+let lib={mode:'topics'};
+function openTopic(id){const t=TOPICS.find(x=>x.id===id),bs=topicBooks(t);lib=bs.length===1?{mode:'toc',b:bs[0]}:{mode:'books',t:id};go('library')}
+function openSection(b,k,hit=null,q=''){lib={mode:'read',b,k,hit,q};go('library')}
+function openPassage(p,q=''){openSection(p.b,keyOf(R(p)),p.i,q)}
+async function renderLib(){
+  record();
+  const out=$('#libOut');
+  if(lib.mode==='topics'){
+    out.innerHTML=`<div class="vh"><h1>Library</h1><button class="edbtn" id="edBtn">${editTopics?'Done':'Reorder'}</button></div><p class="edhint" id="edHint"${editTopics?'':' hidden'}>Drag a topic, or use the arrows. The top ${HOME_N} show on Home.</p><div class="lab">On Home</div><div class="tl${editTopics?' editing':''}" id="tl">`+ordered().map(t=>`<div class="feat" role="button" tabindex="0" data-topic="${t.id}"><span class="tile"><span class="mk i-${t.icon}"></span></span><span class="vl"></span><b>${esc(t.name)}<small>${topicBooks(t).map(b=>esc(BOOKS[b].private?'Potter & Perry':BOOKS[b].title)).join(' · ')}</small></b><span class="mk i-arrow go2"></span><span class="mvs"><button class="mv up" aria-label="Move ${esc(t.name)} up"><span class="mk i-arrow"></span></button><button class="mv dn" aria-label="Move ${esc(t.name)} down"><span class="mk i-arrow"></span></button></span></div>`).join('')+'</div>';
+    setupReorder($('#tl'));return}
+  if(lib.mode==='books'){const t=TOPICS.find(x=>x.id===lib.t);
+    out.innerHTML=`<div class="vh"><button class="back" id="libBack" aria-label="Back">‹</button><h1>${esc(t.name)}</h1></div>`+topicBooks(t).map(b=>`<button class="res" data-b="${b}"><span class="src"><span class="tag">${BOOKS[b].private?'Private':'OpenStax'}</span></span><b>${esc(BOOKS[b].title)}</b><span class="src">${esc(BOOKS[b].short)}</span></button>`).join('');
+    $('#libBack').onclick=()=>{lib={mode:'topics'};renderLib()};
+    for(const x of $$('#libOut [data-b]'))x.onclick=()=>{lib={mode:'toc',b:x.dataset.b,from:t.id};renderLib();scrollTo(0,0)};return}
+  if(lib.mode==='bm'){const bm=store.get('bm',[]).filter(x=>BOOKS[x.split('|')[0]]&&has(x.split('|')[0]));
+    out.innerHTML=`<div class="vh"><button class="back" data-go="home" aria-label="Back">‹</button><h1>Bookmarks</h1></div>`+(bm.length?bm.map(x=>{const [b,k,...rest]=x.split('|');return `<button class="res" data-x="${esc(x)}"><span class="src"><span class="tag">${esc(BOOKS[b].short)}</span></span><b>${esc(rest.join('|')||k)}</b></button>`}).join(''):'<p class="empty">No bookmarks yet. Tap the bookmark in the reading view to save a section.</p>');
+    for(const x of $$('#libOut [data-x]'))x.onclick=()=>{const [b,k]=x.dataset.x.split('|');openSection(b,k)};return}
+  const b=lib.b;
+  if(!LB[b]){out.innerHTML='<p class="empty">Loading the book…</p>';try{await loadBook(b)}catch(e){out.innerHTML='<p class="empty">Could not load this book. Check your connection and try again.</p>';return}if(lib.b!==b||cur!=='library')return}
+  const B=LB[b];
+  if(lib.mode==='toc'){const t=topicOf(b);
+    out.innerHTML=`<div class="vh"><button class="back" id="libBack" aria-label="Back">‹</button><h1>${esc(t.name)}</h1></div><div class="srcline">${esc(BOOKS[b].title)}</div><div class="toc" style="margin-top:10px">`+B.toc.chapters.map(c=>`<details><summary><span>${/^(G|A)$/.test(c.num)?'':esc(c.num)}</span>${esc(c.title)}</summary>${(c.sections.length?c.sections.map(s=>`<button data-k="${esc(s.num)}">${/^\d+\.\d+$/.test(s.num)?esc(s.num)+' ':''}${esc(s.title)}</button>`):[`<button data-k="${esc(c.num)}">Open ${esc(c.title)}</button>`]).join('')}</details>`).join('')+`</div><p class="license">${credit(b)}</p>`;
+    $('#libBack').onclick=()=>{lib=topicBooks(t).length>1?{mode:'books',t:t.id}:{mode:'topics'};renderLib()};
+    for(const x of $$('#libOut [data-k]'))x.onclick=()=>openSection(b,x.dataset.k);return}
+  const k=lib.k,ids=B.secIdx[k]||[];if(!ids.length){lib={mode:'toc',b};renderLib();return}
+  const first=B.D[ids[0]],st=B.secTitle[k]||'';
+  const seen=store.get('seen',[]);if(!seen.includes(b+'|'+k)){seen.push(b+'|'+k);store.set('seen',seen)}store.set('last',{b,k,title:st});
+  const bmKey=b+'|'+k+'|'+st,isBm=store.get('bm',[]).some(x=>x.startsWith(b+'|'+k+'|'));
+  const pi=B.secOrder.indexOf(k),prev=B.secOrder[pi-1],next=B.secOrder[pi+1];
+  let h=`<div class="rd-h"><button class="back" id="rdBack" aria-label="Back">‹</button><span class="crumb">${esc(topicOf(b).name)} › ${esc(chapTitle(b,k))}</span><button class="bm" id="bmBtn" aria-pressed="${isBm}" aria-label="Bookmark this section"><span class="mk i-bookmark" style="width:22px;height:22px"></span></button></div><div class="rd">`;
+  h+=`<span class="srcline">${esc(BOOKS[b].short)} · ${esc(chapLabel(first[1]))}${first[5]?' · p. '+first[5]:''}</span><h1>${/^\d+\.\d+$/.test(k)?esc(k)+' ':''}${esc(st)}</h1>`;
+  if(lib.hit!=null&&lib.q)h+=`<div class="jump">↓ Jumped to your search: ${esc(lib.q)}</div>`;
+  let sub=null,box=null;const closeBox=()=>{if(box){h+='</div>';box=null}};
+  for(const i of ids){const r=B.D[i];
+    if(r[0]==='l'){closeBox();const term=r[3]||'';h+=`<p id="p${i}" class="${i===lib.hit?'hit':''}"><b>${esc(term)}</b>${esc(r[6].slice(term.length))}</p>`;continue}
+    if(r[3]!==sub){closeBox();sub=r[3];if(sub)h+=`<h3>${esc(sub)}</h3>`}
+    if(r[0]==='f'){if(box!==r[4]){closeBox();box=r[4];h+=`<div class="box"><b>${esc(r[4])}</b>`}}else closeBox();
+    h+=`<p id="p${i}" class="${r[0]==='g'?'fig ':''}${i===lib.hit?'hit':''}">${lib.q&&i===lib.hit?hl(r[6],lib.q):esc(r[6])}</p>`;
+  }
+  closeBox();
+  h+=`<div class="pn">${prev?`<button data-k="${esc(prev)}">‹ ${esc(B.secTitle[prev]||'')}</button>`:''}${next?`<button data-k="${esc(next)}">${esc(B.secTitle[next]||'')} ›</button>`:''}</div><p class="license">${credit(b)}</p></div>`+(CLAUDE?`<button class="askbtn" id="askThis"><span class="mk i-chat" style="width:18px;height:18px"></span>Ask about this ${lib.hit!=null?'passage':'section'}</button>`:'');
+  out.innerHTML=h;
+  for(const x of $$('#libOut .pn [data-k]'))x.onclick=()=>openSection(b,x.dataset.k);
+  $('#rdBack').onclick=()=>{if(lib.q){ex.q=lib.q;go('explore')}else{lib={mode:'toc',b};renderLib();scrollTo(0,0)}};
+  $('#bmBtn').onclick=e=>{let a=store.get('bm',[]).filter(x=>!x.startsWith(b+'|'+k+'|'));const on=!isBmNow();if(on)a=[bmKey,...a];store.set('bm',a);e.currentTarget.setAttribute('aria-pressed',on)};
+  const isBmNow=()=>store.get('bm',[]).some(x=>x.startsWith(b+'|'+k+'|'));
+  const at=$('#askThis');if(at)at.onclick=()=>{ctx=lib.hit!=null?{p:{b,i:lib.hit}}:{b,k};showCtx();$('#scope').value=topicOf(b).id;go('ask');$('#aq').focus()};
+  if(lib.hit!=null&&!restoring)requestAnimationFrame(()=>document.getElementById('p'+lib.hit)?.scrollIntoView({block:'center'}));
+}
+function credit(b){const x=BOOKS[b];return x.private?esc(x.title)+' — '+esc(x.credit):`From <i>${esc(x.title)}</i> by ${esc(x.credit)}, licensed <a href="${x.licUrl}">${esc(x.lic)}</a>. Free at <a href="${x.url}">openstax.org</a>.`}
+
+/* ---------- ask (Claude build) ---------- */
+let hist=[],busy=false,ctx=null,samplePromise=null;
+if(CLAUDE){
+  samplePromise=window.claude?.use?window.claude.use('sample'):Promise.resolve(null);
+  fillScope();
+  $('#scope').onchange=()=>store.set('askScope',$('#scope').value);
+}
+function fillScope(){if(!CLAUDE)return;const v=$('#scope').value||store.get('askScope','ap');$('#scope').innerHTML=[['all','All topics'],...ordered().map(t=>[t.id,t.name])].map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('');$('#scope').value=v}
+const LEN_TXT={short:'Answer in 1 to 3 sentences.',steps:'Give a one-line answer, then the key steps or points as a short bulleted list.',deep:'Explain in depth: several short paragraphs and bullet lists covering mechanisms, structures, nursing considerations and how they connect.'};
+const INSTR=(len,names)=>`You are Nursis, a study helper for a nursing student. Their only sources are their textbooks (${names}), which you can search with the search_books tool.
+Rules:
+- Always call search_books before answering, with short keyword queries (not the whole question). Search 1 to 4 times, rephrasing with synonyms or the next step if needed.
+- Answer ONLY with facts stated in the passages the tool returns. Do not add outside knowledge, even if you are sure.
+- If the passages do not answer the question, say exactly: "That isn't covered in your material yet." and stop.
+- After each sentence or bullet that uses a passage, cite it with its id in square brackets, e.g. [ap2e-10412].
+- ${LEN_TXT[len]}
+- Plain text only. Use "- " at the start of a line for bullets and **bold** for key terms. No headings, no tables.
+- This is study material, not advice about a real patient.
+- For follow-up questions, use the conversation so far to understand what is being asked, and search again.`;
+function showCtx(){const b=$('#ctxBox');if(!ctx){b.innerHTML='';return}
+  const label=ctx.p?`${BOOKS[ctx.p.b].short} · ${crumb(ctx.p)}${R(ctx.p)[5]?' · p. '+R(ctx.p)[5]:''}`:`${BOOKS[ctx.b].short} · ${secT(ctx.b,ctx.k)}`;
+  b.innerHTML=`<div class="ctx"><span>Asking about: <b>${esc(label)}</b></span><button aria-label="Remove">×</button></div>`;b.querySelector('button').onclick=()=>{ctx=null;showCtx()}}
+const pid=p=>p.b+'-'+p.i;
+function parsePid(s){const m=s.match(/^([a-z0-9]+)-(\d+)$/);if(!m||!LB[m[1]]||!LB[m[1]].D[+m[2]])return null;return {b:m[1],i:+m[2]}}
+function fmt(text,cites){
+  let h=esc(text).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  h=h.replace(/\[([a-z0-9]+-\d+(?:\s*[,;]\s*[a-z0-9]+-\d+)*)\]/g,(m,list)=>list.split(/\s*[,;]\s*/).map(s=>{const p=parsePid(s);if(!p)return '';let n=cites.findIndex(c=>c.b===p.b&&c.i===p.i);if(n<0){cites.push(p);n=cites.length-1}return `<button class="cite" data-c="${n}" aria-label="Source ${n+1}">${n+1}</button>`}).join(''));
+  let o='',inL=false;
+  for(const l of h.split('\n')){const m=l.match(/^\s*[-•]\s+(.*)/);if(m){if(!inL){o+='<ul>';inL=true}o+='<li>'+m[1]+'</li>'}else{if(inL){o+='</ul>';inL=false}if(l.trim())o+='<p>'+l+'</p>'}}
+  if(inL)o+='</ul>';return o;
+}
+function addMsg(cls,html){const d=document.createElement('div');d.className=cls;d.innerHTML=html;$('#thread').appendChild(d);d.scrollIntoView({block:'end',behavior:'smooth'});return d}
+async function askQ(q){
+  if(busy||!q.trim())return;
+  $('#askHint')?.remove();
+  const me=addMsg('me','');me.textContent=q;
+  const box=addMsg('ai','<p class="wait">Opening your books…</p>');
+  const sample=await samplePromise;
+  if(!sample){box.innerHTML='<p>Ask isn’t available in this view. Open Nursis from its link on claude.ai to use Ask. Search and the Library still work here.</p>';return}
+  busy=true;
+  const scope=$('#scope').value,ids=scope==='all'?TOPICS.flatMap(topicBooks):topicBooks(TOPICS.find(t=>t.id===scope));
+  let books;try{books=await loadBooks(ids)}catch(e){box.innerHTML='<p>Could not load the books. Check your connection and try again.</p>';busy=false;return}
+  box.innerHTML='<p class="wait">Searching your books…</p>';
+  let pinned='';
+  if(ctx){const ps=ctx.p?[ctx.p]:(LB[ctx.b].secIdx[ctx.k]||[]).filter(i=>LB[ctx.b].D[i][0]==='t').slice(0,6).map(i=>({b:ctx.b,i}));
+    pinned='\n\nThe student is asking about this passage from their book:\n'+ps.map(p=>`[${pid(p)}] (${BOOKS[p.b].short}, ${loc(p)}, ${crumb(p)}) ${R(p)[6]}`).join('\n');ctx=null;showCtx()}
+  const names=[...new Set(books.map(B=>BOOKS[B.id].title))].join('; ');
+  hist.push({role:'user',content:(hist.length?'(Books in scope now: '+names+')\n':INSTR(S.len,names)+'\n\n')+'Question: '+q+pinned});
+  const tools=[{name:'search_books',description:'Search the student\'s nursing textbooks that are in scope. Returns up to 6 passages with id, book, location and text. Use short keyword queries such as "pulmonary veins left atrium".',inputSchema:{type:'object',properties:{query:{type:'string',description:'Short keyword query'}},required:['query']},
+    execute:({query})=>{box.innerHTML=`<p class="wait">Searching: ${esc(query)}…</p>`;return search(books,query,{limit:6,kinds:['t','l','f','g']}).map(p=>({id:pid(p),book:BOOKS[p.b].title,location:loc(p),section:crumb(p),text:R(p)[6].slice(0,1400)}))}}];
+  let cites=[];const render=t=>{cites=[];box.innerHTML=fmt(t,cites)+srcs(cites);box._cites=cites};
+  try{
+    const res=await sample(hist,{tools,cache:false,onText:({text})=>{if(text)render(text)}});
+    const text=res.text||'';render(text);hist.push({role:'assistant',content:text});
+    box.insertAdjacentHTML('beforeend',`<div class="follow" style="margin-top:10px"><button data-f="deep">Go more in depth</button>${cites.length?'<button data-f="text">Show me in the text</button>':''}</div>`);
+    box.querySelector('[data-f=deep]').onclick=()=>askQ('Can you go more in depth on that?');
+    const st=box.querySelector('[data-f=text]');if(st)st.onclick=()=>openPassage(cites[0]);
+  }catch(err){hist.pop();box.innerHTML=`<p>${err&&err.code==='not_granted'?'Ask needs your permission to use Claude. Try again and choose Allow.':err&&err.code==='rate_limited'?'Too many questions at once — wait a minute and try again.':'Something went wrong getting an answer. Try again.'}</p>`}
+  busy=false;
+}
+function srcs(c){if(!c.length)return '';return `<div class="srcs">${c.map((p,n)=>`<button data-c="${n}"><span>${n+1}</span><span>${esc(BOOKS[p.b].short)} · ${esc(crumb(p))} · ${esc(loc(p))}</span></button>`).join('')}</div>`}
+$('#thread').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const ai=b.closest('.ai');const p=ai&&ai._cites&&ai._cites[+b.dataset.c];if(p)openPassage(p)};
+$('#askForm').onsubmit=e=>{e.preventDefault();const q=$('#aq').value;$('#aq').value='';askQ(q)};
+$('#aq').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#askForm').requestSubmit()}};
+
+/* ---------- settings extras ---------- */
+$('#clrRecent').onclick=()=>{store.set('recent',[]);$('#clrRecent').textContent='Cleared'};
+$('#clrBm').onclick=()=>{store.set('bm',[]);$('#clrBm').textContent='Cleared'};
+$('#aboutBox').innerHTML='<p>Nursis searches and reads only the books loaded into it'+(CLAUDE?', and Ask answers only from them':'')+'.</p>'+Object.keys(BOOKS).filter(has).map(b=>`<p>${credit(b)}</p>`).join('');
+
+/* ---------- start ---------- */
+(async()=>{
+  if(!CLAUDE){for(const k of await idbKeys())if(BOOKS[k]?.private)privHave.add(k)}
+  route();
+  try{await loadBook('ap2e')}catch(e){}
+  if(cur==='home')renderHome();
+})();
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
