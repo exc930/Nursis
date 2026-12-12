@@ -6,8 +6,8 @@
 <title>Nursis</title>
 <meta name="claude:search" content="Nursis is a nursing study app for searching and reading nursing textbooks by topic: anatomy and physiology, fundamentals, medical-surgical, pharmacology, psych, clinical skills, maternal-newborn and nutrition. You search like a search engine, jump to the exact passage, read it, bookmark sections. Dark teal and mint mobile-app look with a bottom tab bar, similar to a study reference or e-reader.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/app-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="app-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#071618">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -31,7 +31,7 @@ mark{background:var(--mark);color:var(--markInk);border-radius:3px;padding:0 2px
 </head>
 <body>
 <style>
-.i-search{--m:url(icons/search.png)}.i-filter{--m:url(icons/filter.png)}.i-chat{--m:url(icons/chat.png)}.i-book{--m:url(icons/openbook.png)}.i-check{--m:url(icons/check.png)}.i-lock{--m:url(icons/lock.png)}.i-clip{--m:url(icons/clip.png)}.i-heart{--m:url(icons/heartpulse.png)}.i-pill{--m:url(icons/pill.png)}.i-lungs{--m:url(icons/lungs.png)}.i-brain{--m:url(icons/brain.png)}.i-bookmark{--m:url(icons/bookmark.png)}.i-recent{--m:url(icons/recent.png)}.i-layers{--m:url(icons/layers.png)}.i-cal{--m:url(icons/cal.png)}.i-bulb{--m:url(icons/bulb.png)}.i-home{--m:url(icons/home.png)}.i-arrow{--m:url(icons/arrowc.png)}.i-user{--m:url(icons/user.png)}.i-cad{--m:url(icons/caduceus.png)}
+.i-search{--m:url(search.png)}.i-filter{--m:url(filter.png)}.i-chat{--m:url(chat.png)}.i-book{--m:url(openbook.png)}.i-check{--m:url(check.png)}.i-lock{--m:url(lock.png)}.i-clip{--m:url(clip.png)}.i-heart{--m:url(heartpulse.png)}.i-pill{--m:url(pill.png)}.i-lungs{--m:url(lungs.png)}.i-brain{--m:url(brain.png)}.i-bookmark{--m:url(bookmark.png)}.i-recent{--m:url(recent.png)}.i-layers{--m:url(layers.png)}.i-cal{--m:url(cal.png)}.i-bulb{--m:url(bulb.png)}.i-home{--m:url(home.png)}.i-arrow{--m:url(arrowc.png)}.i-user{--m:url(user.png)}.i-cad{--m:url(caduceus.png)}
 #app{max-width:560px;margin:0 auto;min-height:100vh;padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom))}
 .view{display:none;padding:0 12px}.view.on{display:block}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 4px 8px}
@@ -295,7 +295,7 @@ function loadBook(id){
   return loading[id]=(async()=>{
     let toc,D;
     if(!CLAUDE&&BOOKS[id].private){const rec=await idbGet(id);if(!rec)throw new Error('missing');toc=rec.toc;D=rec.data}
-    else{toc=await fetchJSON(`data/${id}.toc.json`);D=await fetchJSON(`data/${id}.json`,BOOKS[id].short)}
+    else{toc=await fetchJSON(`${id}.toc.json`);D=await fetchJSON(`${id}.json`,BOOKS[id].short)}
     loadMsg('Preparing search…');await new Promise(r=>setTimeout(r,20));
     const B=index(id,toc,D);LB[id]=B;loadMsg(null);return B;
   })().catch(e=>{delete loading[id];loadMsg(null);throw e});

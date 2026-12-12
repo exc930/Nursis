@@ -1,6 +1,6 @@
 // Nursis offline cache: the app shell is cached on install; each book is cached the first time it is opened.
-const V="nursis-v1";
-const SHELL=["./","index.html","manifest.webmanifest","icons/app-192.png","icons/caduceus.png"];
+const V="nursis-v2";
+const SHELL=["./","index.html","manifest.webmanifest","app-192.png","caduceus.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
